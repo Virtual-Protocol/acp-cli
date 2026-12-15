@@ -1,0 +1,79 @@
+title = "bevo secret rules"
+
+[extend]
+useDefault = true
+
+[[allowlists]]
+description = "Public values the default generic-api-key rule mistakes for secrets"
+targetRules = ["generic-api-key"]
+regexTarget = "secret"
+regexes = ['''^0x[0-9a-fA-F]{40}$''']
+
+[[allowlists]]
+description = "Hashes and public keys named as such"
+targetRules = ["generic-api-key"]
+regexTarget = "line"
+regexes = ['''(?i)(?:pub(?:lic)?[_\-]?key|key[_\-]?hash|tx[_\-]?hash|block[_\-]?hash|merkle[_\-]?root|code[_\-]?hash)["'`]?\s*(?::|=>|=)''']
+
+[[rules]]
+id = "hex32-private-key"
+description = "32-byte hex private key (EVM, Tron, Bitcoin raw, Aptos, Sui raw, Hyperliquid, ...) assigned to a key-like name"
+regex = '''(?i)([a-z0-9_.\-]*(?:priv|secret|signer|wallet|deployer|\bpk\b|\bsk\b|key)[a-z0-9_.\-]{0,24})["'`]?\s*(?::|=>|=)\s*["'`]?(?:0x)?([0-9a-f]{64})\b'''
+secretGroup = 2
+[[rules.allowlists]]
+regexTarget = "match"
+regexes = ['''(?i)^[a-z0-9_.\-]*(?:pub(?:lic)?[_\-]?key|key[_\-]?hash|tx[_\-]?hash|block[_\-]?hash|merkle[_\-]?root|code[_\-]?hash|init[_\-]?code[_\-]?hash)["'`]?\s*(?::|=>|=)''']
+
+[[rules]]
+id = "base58-private-key"
+description = "64-byte base58 secret key (Solana and other ed25519 chains) assigned to a key-like name"
+regex = '''(?i)(?:priv|secret|signer|wallet|deployer|keypair|\bpk\b|\bsk\b|key)[a-z0-9_.\-]{0,24}["'`]?\s*(?::|=>|=)\s*["'`]?([1-9A-HJ-NP-Za-km-z]{86,90})\b'''
+secretGroup = 1
+
+[[rules]]
+id = "byte-array-private-key"
+description = "64-byte secret key as a JSON number array (Solana keypair format) assigned to a key-like name"
+regex = '''(?i)(?:priv|secret|keypair|key)[a-z0-9_.\-]{0,24}["'`]?\s*(?::|=)\s*(\[\s*(?:\d{1,3}\s*,\s*){63}\d{1,3}\s*\])'''
+secretGroup = 1
+
+[[rules]]
+id = "bitcoin-wif-private-key"
+description = "Bitcoin WIF private key assigned to a key-like name"
+regex = '''(?i)(?:priv|secret|signer|wallet|wif|\bpk\b|\bsk\b|key)[a-z0-9_.\-]{0,24}["'`]?\s*(?::|=>|=)\s*["'`]?([5KLc][1-9A-HJ-NP-Za-km-z]{50,51})\b'''
+secretGroup = 1
+
+[[rules]]
+id = "extended-private-key"
+description = "BIP-32 extended private key (xprv, yprv, zprv, tprv, uprv, vprv)"
+regex = '''\b([xyztuv]prv[1-9A-HJ-NP-Za-km-z]{100,112})\b'''
+secretGroup = 1
+
+[[rules]]
+id = "sui-private-key"
+description = "Sui bech32 private key"
+regex = '''\b(suiprivkey1[02-9ac-hj-np-z]{40,80})\b'''
+secretGroup = 1
+
+[[rules]]
+id = "aptos-private-key"
+description = "Aptos AIP-80 private key"
+regex = '''\b((?:ed25519|secp256k1)-priv-0x[0-9a-fA-F]{64})\b'''
+secretGroup = 1
+
+[[rules]]
+id = "encrypted-keystore"
+description = "Encrypted wallet keystore JSON (Web3 Secret Storage)"
+regex = '''(?s)"crypto"\s*:\s*\{.{0,400}?"ciphertext"\s*:\s*"([0-9a-f]{32,})"'''
+secretGroup = 1
+
+[[rules]]
+id = "named-seed-phrase"
+description = "Seed phrase (12-24 words) assigned to a seed-like name"
+regex = '''(?i)(?:mnemonic|seed[_\- ]?phrase|recovery[_\- ]?phrase|secret[_\- ]?phrase)[a-z0-9_.\-]{0,16}["'`]?\s*(?::|=)\s*["'`]((?:[a-z]+\s+){11,23}[a-z]+)["'`]'''
+secretGroup = 1
+
+[[rules]]
+id = "public-test-mnemonic"
+description = "Well-known public test seed phrase (Hardhat/Anvil, BIP-39 test vectors): generate keys at test time instead"
+regex = '''(?i)\b((?:test\s+){11}junk|(?:abandon\s+){11}about|(?:abandon\s+){23}art|(?:zoo\s+){11}wrong|(?:zoo\s+){23}vote|legal\s+winner\s+thank\s+year\s+wave\s+sausage\s+worth\s+useful\s+legal\s+winner\s+thank\s+yellow)\b'''
+secretGroup = 1

@@ -1021,3 +1021,7 @@ Private keys are generated via `@privy-io/node` and stored in your OS keychain (
 ## License
 
 ISC
+
+## Secret scan
+
+Every commit runs `.githooks/secret-scan.sh` (enable it once with `git config core.hooksPath .githooks`, which `npm install` does for you; needs `brew install gitleaks`), and CI runs the same check on every push and PR. It blocks credential files, provider tokens, wallet private keys for any chain and seed phrases. What it checks and how to add an exception: bevo-server `docs/secret-scan.md`.
